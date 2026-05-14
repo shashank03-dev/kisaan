@@ -1,0 +1,114 @@
+version: '3.9'
+
+services:
+  api:
+    build: ./backend
+    container_name: agri-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://agri:pass@db/agridb
+      - REDIS_URL=redis://redis:6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENWEATHERMAP_API_KEY=${OPENWEATHERMAP_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - CLOUDFLARE_R2_BUCKET=${CLOUDFLARE_R2_BUCKET:-}
+      - CLOUDFLARE_R2_ACCESS_KEY=${CLOUDFLARE_R2_ACCESS_KEY:-}
+      - CLOUDFLARE_R2_SECRET_KEY=${CLOUDFLARE_R2_SECRET_KEY:-}
+      - CLOUDFLARE_R2_ENDPOINT=${CLOUDFLARE_R2_ENDPOINT:-}
+      - JWT_SECRET=${JWT_SECRET:-agri-ai-demo-secret}
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081,http://10.0.2.2:3000
+      - APP_ENV=development
+      - DEBUG=true
+      - MODEL_PATH=/app/ml/yield_model.joblib
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - api_media:/tmp/agri-ai-media
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  db:
+    image: postgres:16-alpine
+    container_name: agri-db
+    environment:
+      POSTGRES_DB: agridb
+      POSTGRES_USER: agri
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agri -d agridb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: agri-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: agri-mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: unless-stopped
+
+  iot-simulator:
+    build: ./iot-simulator
+    container_name: agri-iot-simulator
+    environment:
+      - MQTT_BROKER=mqtt
+      - MQTT_PORT=1883
+      - FARM_IDS=00000000-0000-0000-0000-000000000001,farm-002
+      - PUBLISH_INTERVAL_SEC=10
+      - HTTP_INGEST_URL=http://api:8000/v1/iot/ingest
+    depends_on:
+      - mqtt
+      - api
+    restart: unless-stopped
+
+  web:
+    image: node:20-alpine
+    container_name: agri-web
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_DEMO_FARM_ID=00000000-0000-0000-0000-000000000001
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redis_data:
+  api_media:
+  web_node_modules:

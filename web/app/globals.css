@@ -1,0 +1,366 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..900,0..100&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ────────────────────────────────────────────
+   Tokens — warm, tinted neutrals + forest palette
+   Built for a farmer-facing AI product:
+   organic warmth without losing the precision-tech feel.
+   ──────────────────────────────────────────── */
+:root {
+  /* surfaces — deep warm forest, not cold black */
+  --bg:           #07110b;
+  --bg-surface:  #0c1a12;
+  --bg-elevated: #112619;
+  --bg-card:     rgba(255, 255, 255, 0.035);
+
+  /* borders — soft green-tinted, no harsh white */
+  --border:        rgba(134, 239, 172, 0.10);
+  --border-hover:  rgba(134, 239, 172, 0.28);
+  --border-strong: rgba(134, 239, 172, 0.40);
+
+  /* primary — forest green, kept */
+  --accent:        #22c55e;
+  --accent-light:  #6ee7a4;
+  --accent-soft:   #34d399;
+  --accent-glow:        rgba(34, 197, 94, 0.18);
+  --accent-glow-strong: rgba(34, 197, 94, 0.38);
+
+  /* secondary — warm sun amber for a farming-friendly accent */
+  --warm:        #f5a524;
+  --warm-light:  #fbbf24;
+  --warm-deep:   #b45309;
+
+  /* tertiary — terracotta earth tone */
+  --earth:       #c2410c;
+
+  /* text — tinted neutrals (not pure gray; warm green-tinted slate) */
+  --text:         #f1faf3;
+  --text-soft:    #d6e4dc;
+  --text-muted:   #9aaba1;
+  --text-dim:     #6b7c73;
+  --text-faint:   #485650;
+
+  /* status */
+  --red: #ef4444;
+
+  /* radii + shadows */
+  --r-sm: 0.625rem;
+  --r-md: 0.875rem;
+  --r-lg: 1.125rem;
+  --r-xl: 1.5rem;
+  --r-2xl: 2rem;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+
+/* ── Typography families ── */
+.font-display {
+  font-family: 'Fraunces', 'Times New Roman', serif;
+  font-variation-settings: 'opsz' 144, 'SOFT' 50, 'wght' 700;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.font-display-soft {
+  font-family: 'Fraunces', 'Times New Roman', serif;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'wght' 600;
+  letter-spacing: -0.02em;
+}
+
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Gentle fluid type scale — easier on the eyes for body content */
+p, li { color: var(--text-soft); }
+
+/* ── Background grid — softer, less alien ── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(134, 239, 172, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(134, 239, 172, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 100%);
+}
+
+/* organic field pattern — subtle */
+.bg-field {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(34, 197, 94, 0.04) 0px, transparent 40%),
+    radial-gradient(circle at 75% 70%, rgba(245, 165, 36, 0.03) 0px, transparent 40%);
+}
+
+/* ── Noise overlay ── */
+.noise::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+
+/* ── Glow blob ── */
+.glow-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* ── Glass card ── */
+.glass {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.glass-hover {
+  transition:
+    border-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow   320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform    320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background   320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.glass-hover:hover {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 0 50px var(--accent-glow), 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ── Gradient text ── */
+.text-gradient {
+  background: linear-gradient(135deg, #6ee7a4 0%, #22c55e 55%, #16a34a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-warm {
+  background: linear-gradient(135deg, #fbbf24 0%, #f5a524 45%, #6ee7a4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Glow button ── */
+.btn-glow {
+  position: relative;
+  background: var(--accent);
+  color: #04140a;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #6ee7a4, #22c55e 60%, #16a34a);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  z-index: -1;
+}
+.btn-glow:hover::before { opacity: 1; }
+.btn-glow:hover {
+  box-shadow:
+    0 0 32px var(--accent-glow-strong),
+    0 6px 22px rgba(0, 0, 0, 0.45);
+  transform: translateY(-1px);
+}
+.btn-glow:active { transform: translateY(0); }
+
+/* ── Outline button — paired companion ── */
+.btn-outline {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn-outline:hover {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+/* ── Pulse rings ── */
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.pulse-dot::before,
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: pulse-ring 2s ease-out infinite;
+}
+.pulse-dot::after { animation-delay: 0.6s; }
+
+/* ── Scan animation ── */
+@keyframes scan-line {
+  0%   { top: 0; opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: scan-line 2s linear infinite;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* ── Voice waveform ── */
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+
+.wave-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: wave-bar 0.8s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* ── Float animation ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+.float { animation: float 5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+/* ── Skeleton loader ── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #0a1a10 25%, #111f15 50%, #0a1a10 75%);
+  background-size: 400px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+/* ── Stat number ── */
+.stat-number {
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'opsz' 144, 'SOFT' 30, 'wght' 800;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+/* ── Tag pill — softer, less aggressive than before ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--accent-light);
+  background: rgba(110, 231, 164, 0.07);
+  border: 1px solid rgba(110, 231, 164, 0.18);
+  padding: 5px 11px;
+  border-radius: 100px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tag-warm {
+  color: var(--warm-light);
+  background: rgba(251, 191, 36, 0.07);
+  border-color: rgba(251, 191, 36, 0.20);
+}
+
+.tag-earth {
+  color: #fb923c;
+  background: rgba(251, 146, 60, 0.07);
+  border-color: rgba(251, 146, 60, 0.20);
+}
+
+/* ── Severity colors ── */
+.sev-early    { color: #fbbf24; border-color: #fbbf2440; background: #fbbf2410; }
+.sev-moderate { color: #f97316; border-color: #f9731640; background: #f9731610; }
+.sev-severe   { color: #ef4444; border-color: #ef444440; background: #ef444410; }
+.sev-critical { color: #dc2626; border-color: #dc262640; background: #dc262610; }
+.sev-healthy  { color: #4ade80; border-color: #4ade8040; background: #4ade8010; }
+
+/* ── Page transition ── */
+.page-enter { animation: page-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Icon chip — replaces emoji-in-tinted-box pattern ── */
+.icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  border: 1px solid;
+  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── Improved focus visible (a11y) ── */
+:where(a, button):focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(34, 197, 94, 0.30);
+  color: var(--text);
+}
+
+/* ── OpenType refinement for body text ── */
+body, p, li, span, a, button {
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+}
